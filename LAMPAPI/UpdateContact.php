@@ -1,6 +1,6 @@
 <?php
-    ini_set('display_Errors', 1);
-    ini_set('display_startup_Errors', 1);
+    ini_set('display_errors', 1);
+    ini_set('display_startup_errors', 1);
     Error_reporting(E_ALL);
 
     // Decode the JSON payload from the frontend
@@ -25,10 +25,10 @@
 
     // Open the database vault
     $conn = new mysqli("localhost", "TheBeast", "WeLoveCOP4331", "COP4331");
-    if ($conn->connect_Error) 
+    if ($conn->connect_error) 
     {
         http_response_code(500);
-        returnWithError( $conn->connect_Error );
+        returnWithError( $conn->connect_error );
     } 
     else
     {

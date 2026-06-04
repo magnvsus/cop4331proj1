@@ -1,28 +1,28 @@
 <?php
-    ini_set('display_Errors', 1);
-    ini_set('display_startup_Errors', 1);
+    ini_set('display_errors', 1);
+    ini_set('display_startup_errors', 1);
     Error_reporting(E_ALL);
 
     $inData = getRequestInfo();
     
     $search = $inData["Search"];
-    $userID = $inData["UserID"]
+    $userID = $inData["UserID"];
 
     $searchResults = "";
     $searchCount = 0;
 
     // 1. Check for empty search
-    if(empty(trim($Search))){
+    if(empty(trim($search))){
         http_response_code(400);
         returnWithError("Search term cannot be empty.");
         exit;
     }
 
     $conn = new mysqli("localhost", "TheBeast", "WeLoveCOP4331", "COP4331");
-    if ($conn->connect_Error) 
+    if ($conn->connect_error) 
     {
         http_response_code(500);
-        returnWithError( $conn->connect_Error );
+        returnWithError( $conn->connect_error );
     } 
     else
     {
@@ -38,11 +38,7 @@
         
 
         // 3. Set up the wildcards
-        $searchQuery = "%" . $Search . "%";    
-               
-        
-        // 4. Pull the userID
-        $userID = $UserID;
+        $searchQuery = "%" . $search . "%";    
         
         // 5. Proper MySQLi binding (4 Strings, 1 Integer = "ssssi")
         $stmt->bind_param("ssssi", $searchQuery, $searchQuery, $searchQuery, $searchQuery, $userID);
