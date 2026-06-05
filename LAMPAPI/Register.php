@@ -1,12 +1,12 @@
 <?php
-    ini_set('display_Errors', 1);
-    ini_set('display_startup_Errors', 1);
+    ini_set('display_errors', 1);
+    ini_set('display_startup_errors', 1);
     Error_reporting(E_ALL);
 
     $inData = getRequestInfo();
 
     # Output JSON error
-    #if (json_last_error() !== JSON_ERROR_NONE) {
+    #if (json_last_error() !== JSON_eRROR_NONE) {
     #echo "JSON Error: " . json_last_error_msg();
     #}
 
@@ -26,10 +26,10 @@
 
     $conn = new mysqli("localhost", "TheBeast", "WeLoveCOP4331", "COP4331");
 
-    if ($conn->connect_Error)
+    if ($conn->connect_error)
     {
         http_response_code(500);
-        returnWithError($conn->connect_Error);
+        returnWithError($conn->connect_error);
     }
     else
     {
@@ -54,7 +54,7 @@
             // 3. Insert the new user into the Users table
             $stmt = $conn->prepare("INSERT INTO Users (FirstName, LastName, Login, Password) VALUES (?, ?, ?, ?)");
             $stmt->bind_param("ssss", $firstName, $lastName, $login, $password);
-            //$stmt->execute();
+            $stmt->execute();
 
 			// 4. Check for database changes.
 			if($stmt->affected_rows === 0)
