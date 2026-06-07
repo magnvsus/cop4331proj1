@@ -1,60 +1,86 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Contact Manager</title>
 
-    <script type="text/javascript" src="js/md5.js"></script>
-    <script type="text/javascript" src="js/code.js"></script>
+    <script type="text/javascript" src="js/code.js" defer></script>
 
     <link href="css/styles.css" rel="stylesheet">
-    <link href="https://fonts.googleapis.com/css?family=Ubuntu" rel="stylesheet">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 </head>
 
-<body>
+<body class="auth-page">
+    <main class="auth-shell">
+        <section class="auth-panel">
+            <div class="brand-block">
+                <span class="eyebrow">Personal contact manager</span>
+                <h1>Contact Manager</h1>
+                <p>Keep every user's contacts private, searchable, and easy to maintain.</p>
+            </div>
 
-<h1 id="title">Contact Manager</h1>
+            <div class="auth-card" id="loginDiv">
+                <div class="form-heading">
+                    <h2>Log in</h2>
+                    <p>Access your saved contacts.</p>
+                </div>
 
-<div id="loginDiv">
-    <span id="inner-title">Please Log In</span>
+                <form id="loginForm">
+                    <label for="loginName">Username</label>
+                    <input type="text" id="loginName" name="loginName" autocomplete="username" required>
 
-    <input type="text" id="loginName" placeholder="Username">
-    <input type="password" id="loginPassword" placeholder="Password">
+                    <label for="loginPassword">Password</label>
+                    <input type="password" id="loginPassword" name="loginPassword" autocomplete="current-password" required>
 
-    <button type="button" id="loginButton" class="buttons" onclick="doLogin();">
-        Login
-    </button>
+                    <button type="submit" id="loginButton" class="primary-button">Log In</button>
+                </form>
 
-    <span id="loginResult"></span>
+                <span id="loginResult" class="status-message" aria-live="polite"></span>
 
-    <p class="switchText">
-        Don’t have an account?
-        <button type="button" onclick="showRegister();" class="linkButton">
-            Register
-        </button>
-    </p>
-</div>
+                <p class="switchText">
+                    Need an account?
+                    <button type="button" id="showRegisterButton" class="linkButton">Create one</button>
+                </p>
+            </div>
 
-<div id="registerDiv" style="display:none;">
-    <span id="inner-title">Create Account</span>
+            <div class="auth-card" id="registerDiv" hidden>
+                <div class="form-heading">
+                    <h2>Create account</h2>
+                    <p>Register to start building your private contact list.</p>
+                </div>
 
-    <input type="text" id="registerFirstName" placeholder="First Name">
-    <input type="text" id="registerLastName" placeholder="Last Name">
-    <input type="text" id="registerLogin" placeholder="Username">
-    <input type="password" id="registerPassword" placeholder="Password">
+                <form id="registerForm">
+                    <div class="field-grid">
+                        <div>
+                            <label for="registerFirstName">First name</label>
+                            <input type="text" id="registerFirstName" name="registerFirstName" autocomplete="given-name" required>
+                        </div>
+                        <div>
+                            <label for="registerLastName">Last name</label>
+                            <input type="text" id="registerLastName" name="registerLastName" autocomplete="family-name" required>
+                        </div>
+                    </div>
 
-    <button type="button" class="buttons" onclick="doRegister();">
-        Register
-    </button>
+                    <label for="registerLogin">Username</label>
+                    <input type="text" id="registerLogin" name="registerLogin" autocomplete="username" required>
 
-    <span id="registerResult"></span>
+                    <label for="registerPassword">Password</label>
+                    <input type="password" id="registerPassword" name="registerPassword" autocomplete="new-password" required>
 
-    <p class="switchText">
-        Already have an account?
-        <button type="button" onclick="showLogin();" class="linkButton">
-            Log In
-        </button>
-    </p>
-</div>
+                    <button type="submit" class="primary-button">Register</button>
+                </form>
 
+                <span id="registerResult" class="status-message" aria-live="polite"></span>
+
+                <p class="switchText">
+                    Already registered?
+                    <button type="button" id="showLoginButton" class="linkButton">Log in</button>
+                </p>
+            </div>
+        </section>
+    </main>
 </body>
 </html>
