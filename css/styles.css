@@ -1,188 +1,532 @@
-body
+:root
 {
-    margin: 0;
-    padding: 0;
-    background-color: #0f172a;
-    font-family: 'Ubuntu', sans-serif;
+    --page: #f4f7fb;
+    --surface: #ffffff;
+    --surface-strong: #eef4ff;
+    --ink: #172033;
+    --muted: #647084;
+    --line: #d9e2ef;
+    --primary: #1769e0;
+    --primary-dark: #0f55b7;
+    --success: #087f5b;
+    --danger: #c92a2a;
+    --shadow: 0 22px 55px rgba(23, 32, 51, 0.14);
 }
 
-#title 
+*
 {
-    font-size: 42px;
-    text-align: center;
-    color: white;
-    margin-top: 60px;
-    margin-bottom: 25px;
-}
-
-#loginDiv
-{
-    width: 360px;
-    margin: 0 auto;
-    padding: 35px;
-    background-color: white;
-    border-radius: 18px;
-    box-shadow: 0px 12px 30px rgba(0,0,0,0.25);
-}
-
-#inner-title
-{
-    display: block;
-    font-size: 22px;
-    text-align: center;
-    margin-bottom: 25px;
-    color: #0f172a;
-    font-weight: bold;
-}
-
-input[type="text"],
-input[type="password"]
-{
-    width: 100%;
-    padding: 14px;
-    margin-bottom: 15px;
-    border-radius: 10px;
-    border: 1px solid #cbd5e1;
-    font-size: 16px;
-    font-family: 'Ubuntu', sans-serif;
     box-sizing: border-box;
 }
 
-.buttons
+body
 {
-    width: 100%;
-    padding: 14px;
-    border: none;
-    border-radius: 10px;
-    background-color: #2563eb;
-    color: white;
-    font-size: 18px;
-    font-family: 'Ubuntu', sans-serif;
+    min-height: 100vh;
+    margin: 0;
+    color: var(--ink);
+    background: var(--page);
+    font-family: 'Inter', Arial, sans-serif;
+}
+
+button,
+input
+{
+    font: inherit;
+}
+
+button
+{
     cursor: pointer;
 }
 
-.buttons:hover
-{
-    background-color: #1d4ed8;
-}
-
-#loginResult
+label
 {
     display: block;
-    margin-top: 15px;
+    margin: 0 0 7px;
+    color: #334155;
+    font-size: 0.88rem;
+    font-weight: 700;
+}
+
+input[type="text"],
+input[type="password"],
+input[type="tel"],
+input[type="email"],
+input[type="search"]
+{
+    width: 100%;
+    min-height: 46px;
+    margin: 0 0 16px;
+    padding: 11px 13px;
+    color: var(--ink);
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    outline: none;
+    transition: border-color 160ms ease, box-shadow 160ms ease;
+}
+
+input:focus
+{
+    border-color: var(--primary);
+    box-shadow: 0 0 0 4px rgba(23, 105, 224, 0.14);
+}
+
+h1,
+h2,
+h3,
+p
+{
+    margin-top: 0;
+}
+
+.auth-page
+{
+    background:
+        linear-gradient(135deg, rgba(23, 105, 224, 0.95), rgba(14, 25, 44, 0.92)),
+        url('../images/background.png') center / cover;
+}
+
+.auth-shell
+{
+    width: min(1120px, calc(100% - 36px));
+    min-height: 100vh;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    padding: 34px 0;
+}
+
+.auth-panel
+{
+    width: 100%;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(360px, 430px);
+    gap: 42px;
+    align-items: center;
+}
+
+.brand-block
+{
+    max-width: 590px;
+    color: #fff;
+}
+
+.brand-block h1
+{
+    margin-bottom: 18px;
+    font-size: clamp(2.8rem, 6vw, 5.4rem);
+    line-height: 0.98;
+    letter-spacing: 0;
+}
+
+.brand-block p
+{
+    max-width: 510px;
+    color: rgba(255, 255, 255, 0.84);
+    font-size: 1.16rem;
+    line-height: 1.65;
+}
+
+.eyebrow
+{
+    display: inline-block;
+    margin-bottom: 12px;
+    color: #4a6f9f;
+    font-size: 0.78rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+.brand-block .eyebrow
+{
+    color: #b7d3ff;
+}
+
+.auth-card,
+.tool-panel,
+.edit-dialog
+{
+    background: var(--surface);
+    border: 1px solid rgba(217, 226, 239, 0.9);
+    border-radius: 8px;
+    box-shadow: var(--shadow);
+}
+
+.auth-card
+{
+    padding: 34px;
+}
+
+.form-heading,
+.section-heading
+{
+    margin-bottom: 24px;
+}
+
+.form-heading h2,
+.section-heading h2,
+.dialog-header h2
+{
+    margin-bottom: 6px;
+    font-size: 1.55rem;
+}
+
+.form-heading p,
+.section-heading p
+{
+    margin-bottom: 0;
+    color: var(--muted);
+    line-height: 1.5;
+}
+
+.field-grid
+{
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+}
+
+.primary-button,
+.secondary-button,
+.danger-button,
+.linkButton,
+.icon-button
+{
+    min-height: 42px;
+    border-radius: 8px;
+    border: 1px solid transparent;
+    font-weight: 800;
+    transition: background 160ms ease, border-color 160ms ease, color 160ms ease, transform 160ms ease;
+}
+
+.primary-button
+{
+    width: 100%;
+    padding: 11px 18px;
+    color: #fff;
+    background: var(--primary);
+}
+
+.primary-button:hover
+{
+    background: var(--primary-dark);
+}
+
+.secondary-button
+{
+    padding: 10px 16px;
+    color: var(--primary);
+    background: #fff;
+    border-color: #b9cff0;
+}
+
+.secondary-button:hover
+{
+    background: var(--surface-strong);
+}
+
+.danger-button
+{
+    padding: 10px 16px;
+    color: var(--danger);
+    background: #fff;
+    border-color: #f1b6b6;
+}
+
+.danger-button:hover
+{
+    background: #fff0f0;
+}
+
+.compact
+{
+    min-height: 36px;
+    padding: 8px 12px;
+    font-size: 0.9rem;
+}
+
+.linkButton
+{
+    min-height: auto;
+    padding: 0;
+    color: var(--primary);
+    background: transparent;
+}
+
+.linkButton:hover
+{
+    color: var(--primary-dark);
+    text-decoration: underline;
+}
+
+.switchText
+{
+    margin: 22px 0 0;
+    color: var(--muted);
     text-align: center;
-    color: #95060a;
-    font-size: 15px;
 }
 
-/* keep these for other pages already in the project */
-
-#loggedInDiv,
-#accessUIDiv
+.status-message
 {
-    font-size: 24px;
-    width: 70%;
-    margin-left: 15%;
-    padding: 25px;
-    background-color: #b2b2b2;
-    border-radius: 15px;
+    display: block;
+    min-height: 22px;
+    margin-top: 14px;
+    color: var(--danger);
+    font-size: 0.94rem;
+    font-weight: 700;
 }
 
-#searchText,
-#colorText
+.status-message.success
 {
-    font-size: 20px;
+    color: var(--success);
+}
+
+.app-page
+{
+    padding: 24px;
+}
+
+.app-header
+{
+    width: min(1180px, 100%);
+    margin: 0 auto 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    padding: 18px 0 6px;
+}
+
+.app-header h1
+{
+    margin-bottom: 0;
+    font-size: 2.25rem;
+}
+
+.account-actions
+{
+    display: flex;
+    align-items: center;
+    gap: 14px;
 }
 
 #userName
 {
-    display: inline-block;
-    width: 80%;
-    margin-left: 10%;
-    text-align: center;
+    color: var(--muted);
+    font-weight: 700;
 }
 
-#logoutButton
+.workspace
 {
-    width: 20%;
-    margin-left: 40%;
+    width: min(1180px, 100%);
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: minmax(290px, 360px) minmax(0, 1fr);
+    gap: 22px;
+    align-items: start;
 }
 
-select
+.tool-panel
 {
-    width: 30%;
-    margin-left: 35%;
-    margin-top: 2%;
-    font-size: 0.75em;
-    font-family: 'Ubuntu', sans-serif;
+    padding: 24px;
 }
 
-#colorSearchResult
+.add-panel
 {
-    display: none;
+    position: sticky;
+    top: 24px;
 }
 
-#colorAddResult
+.search-row
 {
-    display: block;
-    font-size: 18px;
-    text-align: center;
-    margin-top: 15px;
-    color: #95060a;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 150px;
+    gap: 12px;
+    align-items: start;
 }
 
-#contactAddResult,
-#contactSearchResult
+.search-row .primary-button
 {
-    display: block;
-    margin-top: 15px;
-    margin-bottom: 15px;
-    color: #95060a;
-    text-align: center;
-    font-size: 18px;
+    width: auto;
+}
+
+.contact-list
+{
+    display: grid;
+    gap: 12px;
+    margin-top: 18px;
 }
 
 .contact-card
 {
-    background-color: white;
-    color: #0f172a;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 18px;
+    align-items: center;
     padding: 18px;
-    border-radius: 12px;
-    margin-top: 15px;
-    box-shadow: 0px 6px 15px rgba(0,0,0,0.15);
-    font-size: 18px;
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+}
+
+.contact-card h3
+{
+    margin-bottom: 7px;
+    font-size: 1.08rem;
 }
 
 .contact-card p
 {
-    margin: 8px 0;
+    margin-bottom: 5px;
+    color: var(--muted);
 }
 
-.contact-card button
+.contact-card a
 {
-    margin-right: 10px;
-    margin-top: 10px;
-    padding: 8px 14px;
-    border: none;
-    border-radius: 8px;
-    background-color: #2563eb;
-    color: white;
-    cursor: pointer;
+    color: var(--primary);
+    font-weight: 700;
+    overflow-wrap: anywhere;
 }
 
-.contact-card button:hover
+.card-actions
 {
-    background-color: #1d4ed8;
+    display: flex;
+    gap: 8px;
 }
 
-h2
+.edit-dialog
 {
-    text-align: center;
-    color: #0f172a;
+    width: min(520px, calc(100% - 28px));
+    padding: 0;
 }
 
-hr
+.edit-dialog::backdrop
 {
-    margin-top: 30px;
-    margin-bottom: 30px;
+    background: rgba(15, 23, 42, 0.45);
+}
+
+.edit-dialog form
+{
+    padding: 24px;
+}
+
+.dialog-header
+{
+    display: flex;
+    align-items: start;
+    justify-content: space-between;
+    gap: 18px;
+    margin-bottom: 22px;
+}
+
+.icon-button
+{
+    width: 38px;
+    min-height: 38px;
+    color: var(--muted);
+    background: #fff;
+    border-color: var(--line);
+    font-size: 1.05rem;
+}
+
+.icon-button:hover
+{
+    color: var(--ink);
+    background: var(--surface-strong);
+}
+
+.dialog-actions
+{
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 8px;
+}
+
+.dialog-actions .primary-button
+{
+    width: auto;
+}
+
+.sr-only
+{
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+}
+
+[hidden]
+{
+    display: none !important;
+}
+
+@media (max-width: 860px)
+{
+    .auth-panel,
+    .workspace
+    {
+        grid-template-columns: 1fr;
+    }
+
+    .brand-block
+    {
+        max-width: none;
+    }
+
+    .add-panel
+    {
+        position: static;
+    }
+}
+
+@media (max-width: 640px)
+{
+    .app-page
+    {
+        padding: 16px;
+    }
+
+    .app-header,
+    .account-actions,
+    .contact-card,
+    .card-actions,
+    .dialog-actions
+    {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .app-header,
+    .contact-card
+    {
+        display: flex;
+    }
+
+    .field-grid,
+    .search-row
+    {
+        grid-template-columns: 1fr;
+        gap: 0;
+    }
+
+    .search-row .primary-button,
+    .dialog-actions .primary-button,
+    .secondary-button,
+    .danger-button
+    {
+        width: 100%;
+    }
+
+    .auth-card,
+    .tool-panel
+    {
+        padding: 22px;
+    }
 }

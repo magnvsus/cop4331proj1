@@ -2,8 +2,141 @@ const urlBase = '/LAMPAPI';
 const extension = 'php';
 
 let userId = 0;
-let firstName = "";
-let lastName = "";
+let firstName = '';
+let lastName = '';
+let lastSearch = '';
+
+document.addEventListener('DOMContentLoaded', initializePage);
+
+function initializePage()
+{
+    const loginForm = document.getElementById('loginForm');
+    const registerForm = document.getElementById('registerForm');
+    const addContactForm = document.getElementById('addContactForm');
+    const searchContactForm = document.getElementById('searchContactForm');
+    const editContactForm = document.getElementById('editContactForm');
+
+    if (loginForm)
+    {
+        loginForm.addEventListener('submit', function(event)
+        {
+            event.preventDefault();
+            doLogin();
+        });
+        document.getElementById('showRegisterButton').addEventListener('click', showRegister);
+    }
+
+    if (registerForm)
+    {
+        registerForm.addEventListener('submit', function(event)
+        {
+            event.preventDefault();
+            doRegister();
+        });
+        document.getElementById('showLoginButton').addEventListener('click', showLogin);
+    }
+
+    if (addContactForm || searchContactForm || editContactForm)
+    {
+        readCookie();
+    }
+
+    if (addContactForm)
+    {
+        addContactForm.addEventListener('submit', function(event)
+        {
+            event.preventDefault();
+            addContact();
+        });
+    }
+
+    if (searchContactForm)
+    {
+        searchContactForm.addEventListener('submit', function(event)
+        {
+            event.preventDefault();
+            searchContact();
+        });
+    }
+
+    if (editContactForm)
+    {
+        editContactForm.addEventListener('submit', function(event)
+        {
+            event.preventDefault();
+            updateContact();
+        });
+
+        document.getElementById('cancelEditButton').addEventListener('click', hideEditContact);
+        document.getElementById('secondaryCancelEditButton').addEventListener('click', hideEditContact);
+        document.getElementById('logoutButton').addEventListener('click', doLogout);
+    }
+}
+
+function apiPost(endpoint, payload, callback)
+{
+    const xhr = new XMLHttpRequest();
+    xhr.open('POST', `${urlBase}/${endpoint}.${extension}`, true);
+    xhr.setRequestHeader('Content-type', 'application/json; charset=UTF-8');
+
+    xhr.onreadystatechange = function()
+    {
+        if (xhr.readyState !== 4)
+        {
+            return;
+        }
+
+        let data = {};
+        if (xhr.responseText)
+        {
+            try
+            {
+                data = JSON.parse(xhr.responseText);
+            }
+            catch (err)
+            {
+                callback(xhr.status, { Error: 'The server returned invalid JSON.' });
+                return;
+            }
+        }
+
+        callback(xhr.status, data);
+    };
+
+    xhr.send(JSON.stringify(payload));
+}
+
+function value(id)
+{
+    return document.getElementById(id).value.trim();
+}
+
+function setStatus(id, message, isSuccess)
+{
+    const status = document.getElementById(id);
+    if (!status)
+    {
+        return;
+    }
+
+    status.textContent = message;
+    status.classList.toggle('success', Boolean(isSuccess));
+}
+
+function requireFields(fieldIds, statusId)
+{
+    for (let i = 0; i < fieldIds.length; i++)
+    {
+        if (value(fieldIds[i]) === '')
+        {
+            setStatus(statusId, 'Please fill in all fields.', false);
+            document.getElementById(fieldIds[i]).focus();
+            return false;
+        }
+    }
+
+    return true;
+}
 
 /* =========================
    LOGIN
@@ -12,77 +145,35 @@ let lastName = "";
 function doLogin()
 {
     userId = 0;
-    firstName = "";
-    lastName = "";
+    firstName = '';
+    lastName = '';
 
-    let login = document.getElementById("loginName").value;
-    let password = document.getElementById("loginPassword").value;
-
-    document.getElementById("loginResult").innerHTML = "";
-
-    let tmp = {
-        login: login,
-        password: password,
-        Login: login,
-        Password: password
-    };
-
-    let jsonPayload = JSON.stringify(tmp);
-    let url = urlBase + '/Login.' + extension;
-
-    let xhr = new XMLHttpRequest();
-    xhr.open("POST", url, true);
-    xhr.setRequestHeader("Content-type", "application/json; charset=UTF-8");
-
-    xhr.onreadystatechange = function()
+    if (!requireFields(['loginName', 'loginPassword'], 'loginResult'))
     {
-        if (this.readyState === 4)
+        return;
+    }
+
+    setStatus('loginResult', 'Logging in...', true);
+
+    apiPost('Login', {
+        Login: value('loginName'),
+        Password: value('loginPassword')
+    }, function(status, response)
+    {
+        userId = Number(response.ID || response.UserID || response.userId || 0);
+
+        if (status !== 200 || userId < 1)
         {
-            console.log("Status:", this.status);
-            console.log("Response:", xhr.responseText);
-
-            try
-            {
-                let jsonObject = JSON.parse(xhr.responseText);
-
-                userId =
-                    jsonObject.ID ||
-                    jsonObject.id ||
-                    jsonObject.UserID ||
-                    jsonObject.userId ||
-                    0;
-
-                if (this.status !== 200 || userId < 1)
-                {
-                    document.getElementById("loginResult").innerHTML =
-                        "User/Password combination incorrect";
-                    return;
-                }
-
-                firstName =
-                    jsonObject.FirstName ||
-                    jsonObject.firstName ||
-                    "";
-
-                lastName =
-                    jsonObject.LastName ||
-                    jsonObject.lastName ||
-                    "";
-
-                saveCookie();
-
-                window.location.href = "contacts.html";
-            }
-            catch (err)
-            {
-                console.log("Login parse error:", err);
-                document.getElementById("loginResult").innerHTML =
-                    "Login failed. Check console.";
-            }
+            setStatus('loginResult', response.Error || 'User/password combination incorrect.', false);
+            return;
         }
-    };
 
-    xhr.send(jsonPayload);
+        firstName = response.FirstName || response.firstName || '';
+        lastName = response.LastName || response.lastName || '';
+
+        saveCookie();
+        window.location.href = 'contacts.html';
+    });
 }
 
 /* =========================
@@ -91,317 +182,61 @@ function doLogin()
 
 function saveCookie()
 {
-    let minutes = 20;
-    let date = new Date();
-    date.setTime(date.getTime() + (minutes * 60 * 1000));
+    const minutes = 20;
+    const expires = new Date(Date.now() + (minutes * 60 * 1000)).toUTCString();
+    const cookieOptions = `expires=${expires}; path=/; SameSite=Lax`;
 
-    document.cookie =
-        "firstName=" + firstName +
-        ",lastName=" + lastName +
-        ",userId=" + userId +
-        ";expires=" + date.toGMTString();
+    document.cookie = `firstName=${encodeURIComponent(firstName)}; ${cookieOptions}`;
+    document.cookie = `lastName=${encodeURIComponent(lastName)}; ${cookieOptions}`;
+    document.cookie = `userId=${encodeURIComponent(userId)}; ${cookieOptions}`;
+}
+
+function getCookie(name)
+{
+    const cookies = document.cookie.split(';');
+
+    for (let i = 0; i < cookies.length; i++)
+    {
+        const pair = cookies[i].trim().split('=');
+        if (pair[0] === name)
+        {
+            return decodeURIComponent(pair.slice(1).join('='));
+        }
+    }
+
+    return '';
 }
 
 function readCookie()
 {
-    userId = -1;
+    firstName = getCookie('firstName');
+    lastName = getCookie('lastName');
+    userId = Number(getCookie('userId') || 0);
 
-    let data = document.cookie;
-    let splits = data.split(",");
-
-    for (let i = 0; i < splits.length; i++)
+    if (userId < 1)
     {
-        let thisOne = splits[i].trim();
-        let tokens = thisOne.split("=");
-
-        if (tokens[0] === "firstName")
-        {
-            firstName = tokens[1];
-        }
-        else if (tokens[0] === "lastName")
-        {
-            lastName = tokens[1];
-        }
-        else if (tokens[0] === "userId")
-        {
-            userId = parseInt(tokens[1].trim());
-        }
+        window.location.href = 'index.html';
+        return;
     }
 
-    if (userId < 0)
+    const userName = document.getElementById('userName');
+    if (userName)
     {
-        window.location.href = "index.html";
-    }
-    else
-    {
-        if (document.getElementById("userName"))
-        {
-            document.getElementById("userName").innerHTML =
-                "Logged in as " + firstName + " " + lastName;
-        }
+        userName.textContent = `Logged in as ${firstName} ${lastName}`.trim();
     }
 }
 
 function doLogout()
 {
     userId = 0;
-    firstName = "";
-    lastName = "";
+    firstName = '';
+    lastName = '';
 
-    document.cookie = "firstName= ; expires=Thu, 01 Jan 1970 00:00:00 GMT";
-    document.cookie = "lastName= ; expires=Thu, 01 Jan 1970 00:00:00 GMT";
-    document.cookie = "userId= ; expires=Thu, 01 Jan 1970 00:00:00 GMT";
+    document.cookie = 'firstName=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/';
+    document.cookie = 'lastName=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/';
+    document.cookie = 'userId=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/';
 
-    window.location.href = "index.html";
-}
-
-/* =========================
-   ADD CONTACT
-========================= */
-
-function addContact()
-{
-    let contactFirstName = document.getElementById("contactFirstName").value;
-    let contactLastName = document.getElementById("contactLastName").value;
-    let contactPhone = document.getElementById("contactPhone").value;
-    let contactEmail = document.getElementById("contactEmail").value;
-
-    document.getElementById("contactAddResult").innerHTML = "";
-
-    if (
-        contactFirstName.trim() === "" ||
-        contactLastName.trim() === "" ||
-        contactPhone.trim() === "" ||
-        contactEmail.trim() === ""
-    )
-    {
-        document.getElementById("contactAddResult").innerHTML =
-            "Please fill in all fields.";
-        return;
-    }
-
-    let tmp = {
-        UserID: userId,
-        FirstName: contactFirstName,
-        LastName: contactLastName,
-        Phone: contactPhone,
-        Email: contactEmail
-    };
-
-    let jsonPayload = JSON.stringify(tmp);
-    let url = urlBase + '/AddContact.' + extension;
-
-    let xhr = new XMLHttpRequest();
-    xhr.open("POST", url, true);
-    xhr.setRequestHeader("Content-type", "application/json; charset=UTF-8");
-
-    xhr.onreadystatechange = function()
-    {
-        if (this.readyState === 4)
-        {
-            if (this.status === 200 || this.status === 201)
-            {
-                document.getElementById("contactAddResult").innerHTML =
-                    "Contact has been added.";
-
-                document.getElementById("contactFirstName").value = "";
-                document.getElementById("contactLastName").value = "";
-                document.getElementById("contactPhone").value = "";
-                document.getElementById("contactEmail").value = "";
-            }
-            else
-            {
-                document.getElementById("contactAddResult").innerHTML =
-                    "Unable to add contact.";
-            }
-        }
-    };
-
-    xhr.send(jsonPayload);
-}
-
-/* =========================
-   SEARCH CONTACT
-========================= */
-
-function searchContact()
-{
-    let srch = document.getElementById("searchText").value;
-
-    document.getElementById("contactSearchResult").innerHTML = "";
-    document.getElementById("contactList").innerHTML = "";
-
-    if (srch.trim() === "")
-    {
-        document.getElementById("contactSearchResult").innerHTML =
-            "Please enter something to search.";
-        return;
-    }
-
-    let tmp = {
-        UserID: userId,
-        Search: srch
-    };
-
-    let jsonPayload = JSON.stringify(tmp);
-    let url = urlBase + '/SearchContact.' + extension;
-
-    let xhr = new XMLHttpRequest();
-    xhr.open("POST", url, true);
-    xhr.setRequestHeader("Content-type", "application/json; charset=UTF-8");
-
-    xhr.onreadystatechange = function()
-    {
-        if (this.readyState === 4)
-        {
-            if (this.status !== 200)
-            {
-                document.getElementById("contactSearchResult").innerHTML =
-                    "No contacts found.";
-                return;
-            }
-
-            try
-            {
-                let jsonObject = JSON.parse(xhr.responseText);
-                let contacts = jsonObject.Results;
-
-                if (!contacts || contacts.length === 0)
-                {
-                    document.getElementById("contactSearchResult").innerHTML =
-                        "No contacts found.";
-                    return;
-                }
-
-                document.getElementById("contactSearchResult").innerHTML =
-                    "Contacts retrieved.";
-
-                let contactList = "";
-
-                for (let i = 0; i < contacts.length; i++)
-                {
-                    let contact = contacts[i];
-
-                    contactList += `
-                        <div class="contact-card">
-                            <strong>${contact.FirstName} ${contact.LastName}</strong>
-                            <p>Phone: ${contact.Phone}</p>
-                            <p>Email: ${contact.Email}</p>
-
-                            <button type="button" onclick="showEditContact(
-                                ${contact.ContactID},
-                                '${contact.FirstName}',
-                                '${contact.LastName}',
-                                '${contact.Phone}',
-                                '${contact.Email}'
-                            )">
-                                Edit
-                            </button>
-
-                            <button type="button" onclick="deleteContact(${contact.ContactID})">
-                                Delete
-                            </button>
-                        </div>
-                    `;
-                }
-
-                document.getElementById("contactList").innerHTML = contactList;
-            }
-            catch (err)
-            {
-                document.getElementById("contactSearchResult").innerHTML =
-                    "Error reading contacts.";
-            }
-        }
-    };
-
-    xhr.send(jsonPayload);
-}
-
-/* =========================
-   DELETE CONTACT
-========================= */
-
-function deleteContact(contactId)
-{
-    let tmp = {
-        UserID: userId,
-        ContactID: contactId
-    };
-
-    let jsonPayload = JSON.stringify(tmp);
-    let url = urlBase + '/DeleteContact.' + extension;
-
-    let xhr = new XMLHttpRequest();
-    xhr.open("POST", url, true);
-    xhr.setRequestHeader("Content-type", "application/json; charset=UTF-8");
-
-    xhr.onreadystatechange = function()
-    {
-        if (this.readyState === 4)
-        {
-            document.getElementById("contactSearchResult").innerHTML =
-                "Contact deleted.";
-
-            searchContact();
-        }
-    };
-
-    xhr.send(jsonPayload);
-}
-
-/* =========================
-   EDIT / UPDATE CONTACT
-========================= */
-
-function showEditContact(contactId, first, last, phone, email)
-{
-    document.getElementById("editContactID").value = contactId;
-    document.getElementById("editFirstName").value = first;
-    document.getElementById("editLastName").value = last;
-    document.getElementById("editPhone").value = phone;
-    document.getElementById("editEmail").value = email;
-
-    document.getElementById("editContactDiv").style.display = "block";
-}
-
-function updateContact()
-{
-    let contactId = document.getElementById("editContactID").value;
-    let contactFirstName = document.getElementById("editFirstName").value;
-    let contactLastName = document.getElementById("editLastName").value;
-    let contactPhone = document.getElementById("editPhone").value;
-    let contactEmail = document.getElementById("editEmail").value;
-
-    let tmp = {
-        UserID: userId,
-        ContactID: contactId,
-        FirstName: contactFirstName,
-        LastName: contactLastName,
-        Phone: contactPhone,
-        Email: contactEmail
-    };
-
-    let jsonPayload = JSON.stringify(tmp);
-    let url = urlBase + '/UpdateContact.' + extension;
-
-    let xhr = new XMLHttpRequest();
-    xhr.open("POST", url, true);
-    xhr.setRequestHeader("Content-type", "application/json; charset=UTF-8");
-
-    xhr.onreadystatechange = function()
-    {
-        if (this.readyState === 4)
-        {
-            document.getElementById("editContactDiv").style.display = "none";
-            document.getElementById("contactSearchResult").innerHTML =
-                "Contact updated.";
-
-            searchContact();
-        }
-    };
-
-    xhr.send(jsonPayload);
+    window.location.href = 'index.html';
 }
 
 /* =========================
@@ -410,55 +245,275 @@ function updateContact()
 
 function showLogin()
 {
-    document.getElementById("registerDiv").style.display = "none";
-    document.getElementById("loginDiv").style.display = "block";
+    document.getElementById('registerDiv').hidden = true;
+    document.getElementById('loginDiv').hidden = false;
+    setStatus('registerResult', '', false);
 }
 
 function showRegister()
 {
-    document.getElementById("loginDiv").style.display = "none";
-    document.getElementById("registerDiv").style.display = "block";
+    document.getElementById('loginDiv').hidden = true;
+    document.getElementById('registerDiv').hidden = false;
+    setStatus('loginResult', '', false);
 }
 
 function doRegister()
 {
-    let first = document.getElementById("registerFirstName").value;
-    let last = document.getElementById("registerLastName").value;
-    let login = document.getElementById("registerLogin").value;
-    let password = document.getElementById("registerPassword").value;
-
-    document.getElementById("registerResult").innerHTML = "";
-
-    let tmp = {
-        FirstName: first,
-        LastName: last,
-        Login: login,
-        Password: password
-    };
-
-    let jsonPayload = JSON.stringify(tmp);
-    let url = urlBase + '/Register.' + extension;
-
-    let xhr = new XMLHttpRequest();
-    xhr.open("POST", url, true);
-    xhr.setRequestHeader("Content-type", "application/json; charset=UTF-8");
-
-    xhr.onreadystatechange = function()
+    const fields = ['registerFirstName', 'registerLastName', 'registerLogin', 'registerPassword'];
+    if (!requireFields(fields, 'registerResult'))
     {
-        if (this.readyState === 4)
-        {
-            if (this.status === 200 || this.status === 201)
-            {
-                document.getElementById("registerResult").innerHTML =
-                    "Account created. You can log in now.";
-            }
-            else
-            {
-                document.getElementById("registerResult").innerHTML =
-                    "Registration failed.";
-            }
-        }
-    };
+        return;
+    }
 
-    xhr.send(jsonPayload);
+    setStatus('registerResult', 'Creating account...', true);
+
+    apiPost('Register', {
+        FirstName: value('registerFirstName'),
+        LastName: value('registerLastName'),
+        Login: value('registerLogin'),
+        Password: value('registerPassword')
+    }, function(status, response)
+    {
+        if (status === 200 || status === 201)
+        {
+            setStatus('registerResult', 'Account created. You can log in now.', true);
+            document.getElementById('loginName').value = value('registerLogin');
+            document.getElementById('registerForm').reset();
+            showLogin();
+            setStatus('loginResult', 'Account created. Sign in with your new username.', true);
+            return;
+        }
+
+        setStatus('registerResult', response.Error || 'Registration failed.', false);
+    });
+}
+
+/* =========================
+   ADD CONTACT
+========================= */
+
+function addContact()
+{
+    const fields = ['contactFirstName', 'contactLastName', 'contactPhone', 'contactEmail'];
+    if (!requireFields(fields, 'contactAddResult'))
+    {
+        return;
+    }
+
+    setStatus('contactAddResult', 'Adding contact...', true);
+
+    apiPost('AddContact', {
+        UserID: userId,
+        FirstName: value('contactFirstName'),
+        LastName: value('contactLastName'),
+        Phone: value('contactPhone'),
+        Email: value('contactEmail')
+    }, function(status, response)
+    {
+        if (status === 200 || status === 201)
+        {
+            document.getElementById('addContactForm').reset();
+            setStatus('contactAddResult', 'Contact added.', true);
+
+            if (lastSearch !== '')
+            {
+                searchContact(lastSearch);
+            }
+            return;
+        }
+
+        setStatus('contactAddResult', response.Error || 'Unable to add contact.', false);
+    });
+}
+
+/* =========================
+   SEARCH CONTACT
+========================= */
+
+function searchContact(searchOverride)
+{
+    const searchText = typeof searchOverride === 'string' ? searchOverride : value('searchText');
+
+    setStatus('contactSearchResult', '', false);
+    document.getElementById('contactList').innerHTML = '';
+
+    if (searchText.trim() === '')
+    {
+        setStatus('contactSearchResult', 'Please enter a search term.', false);
+        document.getElementById('searchText').focus();
+        return;
+    }
+
+    lastSearch = searchText.trim();
+    document.getElementById('searchText').value = lastSearch;
+    setStatus('contactSearchResult', 'Searching contacts...', true);
+
+    apiPost('SearchContact', {
+        UserID: userId,
+        Search: lastSearch
+    }, function(status, response)
+    {
+        const contacts = Array.isArray(response.Results) ? response.Results : [];
+
+        if (status !== 200 || contacts.length === 0)
+        {
+            setStatus('contactSearchResult', response.Error || 'No contacts found.', false);
+            return;
+        }
+
+        setStatus('contactSearchResult', `${contacts.length} contact${contacts.length === 1 ? '' : 's'} found.`, true);
+        renderContacts(contacts);
+    });
+}
+
+function renderContacts(contacts)
+{
+    const contactList = document.getElementById('contactList');
+    contactList.innerHTML = '';
+
+    contacts.forEach(function(contact)
+    {
+        const card = document.createElement('article');
+        card.className = 'contact-card';
+
+        const details = document.createElement('div');
+
+        const name = document.createElement('h3');
+        name.textContent = `${contact.FirstName || ''} ${contact.LastName || ''}`.trim();
+
+        const phone = document.createElement('p');
+        phone.textContent = contact.Phone || '';
+
+        const email = document.createElement('a');
+        email.href = contact.Email ? `mailto:${contact.Email}` : '#';
+        email.textContent = contact.Email || '';
+
+        details.appendChild(name);
+        details.appendChild(phone);
+        details.appendChild(email);
+
+        const actions = document.createElement('div');
+        actions.className = 'card-actions';
+
+        const editButton = document.createElement('button');
+        editButton.type = 'button';
+        editButton.className = 'secondary-button compact';
+        editButton.textContent = 'Edit';
+        editButton.addEventListener('click', function()
+        {
+            showEditContact(contact);
+        });
+
+        const deleteButton = document.createElement('button');
+        deleteButton.type = 'button';
+        deleteButton.className = 'danger-button compact';
+        deleteButton.textContent = 'Delete';
+        deleteButton.addEventListener('click', function()
+        {
+            deleteContact(contact.ContactID);
+        });
+
+        actions.appendChild(editButton);
+        actions.appendChild(deleteButton);
+
+        card.appendChild(details);
+        card.appendChild(actions);
+        contactList.appendChild(card);
+    });
+}
+
+/* =========================
+   DELETE CONTACT
+========================= */
+
+function deleteContact(contactId)
+{
+    if (!window.confirm('Delete this contact?'))
+    {
+        return;
+    }
+
+    setStatus('contactSearchResult', 'Deleting contact...', true);
+
+    apiPost('DeleteContact', {
+        UserID: userId,
+        ContactID: Number(contactId)
+    }, function(status, response)
+    {
+        if (status === 200 || status === 204)
+        {
+            setStatus('contactSearchResult', 'Contact deleted.', true);
+            searchContact(lastSearch);
+            return;
+        }
+
+        setStatus('contactSearchResult', response.Error || 'Unable to delete contact.', false);
+    });
+}
+
+/* =========================
+   EDIT / UPDATE CONTACT
+========================= */
+
+function showEditContact(contact)
+{
+    document.getElementById('editContactID').value = contact.ContactID;
+    document.getElementById('editFirstName').value = contact.FirstName || '';
+    document.getElementById('editLastName').value = contact.LastName || '';
+    document.getElementById('editPhone').value = contact.Phone || '';
+    document.getElementById('editEmail').value = contact.Email || '';
+
+    const dialog = document.getElementById('editContactDialog');
+    if (dialog.showModal)
+    {
+        dialog.showModal();
+    }
+    else
+    {
+        dialog.setAttribute('open', 'open');
+    }
+}
+
+function hideEditContact()
+{
+    const dialog = document.getElementById('editContactDialog');
+    if (dialog.close)
+    {
+        dialog.close();
+    }
+    else
+    {
+        dialog.removeAttribute('open');
+    }
+}
+
+function updateContact()
+{
+    const fields = ['editFirstName', 'editLastName', 'editPhone', 'editEmail'];
+    if (!requireFields(fields, 'contactSearchResult'))
+    {
+        return;
+    }
+
+    setStatus('contactSearchResult', 'Saving contact...', true);
+
+    apiPost('UpdateContact', {
+        UserID: userId,
+        ContactID: Number(value('editContactID')),
+        FirstName: value('editFirstName'),
+        LastName: value('editLastName'),
+        Phone: value('editPhone'),
+        Email: value('editEmail')
+    }, function(status, response)
+    {
+        if (status === 200 || status === 201)
+        {
+            hideEditContact();
+            setStatus('contactSearchResult', 'Contact updated.', true);
+            searchContact(lastSearch);
+            return;
+        }
+
+        setStatus('contactSearchResult', response.Error || 'Unable to update contact.', false);
+    });
 }

@@ -1,78 +1,108 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-    <title>Contact Manager</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Contacts | Contact Manager</title>
 
-    <script type="text/javascript" src="js/code.js"></script>
+    <script type="text/javascript" src="js/code.js" defer></script>
     <link href="css/styles.css" rel="stylesheet">
-    <link href="https://fonts.googleapis.com/css?family=Ubuntu" rel="stylesheet">
-
-    <script type="text/javascript">
-        document.addEventListener('DOMContentLoaded', function()
-        {
-            readCookie();
-        }, false);
-    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 </head>
 
-<body>
+<body class="app-page">
+    <header class="app-header">
+        <div>
+            <span class="eyebrow">Contact Manager</span>
+            <h1>Contacts</h1>
+        </div>
+        <div class="account-actions">
+            <span id="userName" aria-live="polite"></span>
+            <button type="button" id="logoutButton" class="secondary-button">Log Out</button>
+        </div>
+    </header>
 
-<h1 id="title">Contact Manager</h1>
+    <main class="workspace">
+        <section class="tool-panel add-panel" aria-labelledby="addContactTitle">
+            <div class="section-heading">
+                <h2 id="addContactTitle">Add Contact</h2>
+            </div>
 
-<div id="loggedInDiv">
-    <span id="userName"></span><br>
-    <button type="button" id="logoutButton" class="buttons" onclick="doLogout();">
-        Log Out
-    </button>
-</div>
+            <form id="addContactForm" class="contact-form">
+                <div class="field-grid">
+                    <div>
+                        <label for="contactFirstName">First name</label>
+                        <input type="text" id="contactFirstName" autocomplete="given-name" required>
+                    </div>
+                    <div>
+                        <label for="contactLastName">Last name</label>
+                        <input type="text" id="contactLastName" autocomplete="family-name" required>
+                    </div>
+                </div>
 
-<div id="accessUIDiv">
+                <label for="contactPhone">Phone</label>
+                <input type="tel" id="contactPhone" autocomplete="tel" required>
 
-    <h2>Add Contact</h2>
+                <label for="contactEmail">Email</label>
+                <input type="email" id="contactEmail" autocomplete="email" required>
 
-    <input type="text" id="contactFirstName" placeholder="First Name">
-    <input type="text" id="contactLastName" placeholder="Last Name">
-    <input type="text" id="contactPhone" placeholder="Phone Number">
-    <input type="text" id="contactEmail" placeholder="Email">
+                <button type="submit" class="primary-button">Add Contact</button>
+                <span id="contactAddResult" class="status-message" aria-live="polite"></span>
+            </form>
+        </section>
 
-    <button type="button" class="buttons" onclick="addContact();">
-        Add Contact
-    </button>
+        <section class="tool-panel search-panel" aria-labelledby="searchContactsTitle">
+            <div class="section-heading">
+                <h2 id="searchContactsTitle">Search Contacts</h2>
+            </div>
 
-    <span id="contactAddResult"></span>
+            <form id="searchContactForm" class="search-row">
+                <label class="sr-only" for="searchText">Search contacts</label>
+                <input type="search" id="searchText" placeholder="Search by name, phone, or email" required>
+                <button type="submit" class="primary-button">Search</button>
+            </form>
 
-    <hr>
+            <span id="contactSearchResult" class="status-message" aria-live="polite"></span>
+            <div id="contactList" class="contact-list"></div>
+        </section>
+    </main>
 
-    <h2>Search Contacts</h2>
+    <dialog id="editContactDialog" class="edit-dialog">
+        <form id="editContactForm" method="dialog">
+            <div class="dialog-header">
+                <div>
+                    <span class="eyebrow">Edit contact</span>
+                    <h2>Update Details</h2>
+                </div>
+                <button type="button" id="cancelEditButton" class="icon-button" aria-label="Close edit form">x</button>
+            </div>
 
-    <input type="text" id="searchText" placeholder="Search by name, phone, or email">
+            <input type="hidden" id="editContactID">
 
-    <button type="button" class="buttons" onclick="searchContact();">
-        Search
-    </button>
+            <div class="field-grid">
+                <div>
+                    <label for="editFirstName">First name</label>
+                    <input type="text" id="editFirstName" required>
+                </div>
+                <div>
+                    <label for="editLastName">Last name</label>
+                    <input type="text" id="editLastName" required>
+                </div>
+            </div>
 
-    <span id="contactSearchResult"></span>
+            <label for="editPhone">Phone</label>
+            <input type="tel" id="editPhone" required>
 
-    <div id="contactList"></div>
+            <label for="editEmail">Email</label>
+            <input type="email" id="editEmail" required>
 
-    <div id="editContactDiv" style="display:none;">
-        <hr>
-
-        <h2>Edit Contact</h2>
-
-        <input type="hidden" id="editContactID">
-
-        <input type="text" id="editFirstName" placeholder="First Name">
-        <input type="text" id="editLastName" placeholder="Last Name">
-        <input type="text" id="editPhone" placeholder="Phone Number">
-        <input type="text" id="editEmail" placeholder="Email">
-
-        <button type="button" class="buttons" onclick="updateContact();">
-            Save Changes
-        </button>
-    </div>
-
-</div>
-
+            <div class="dialog-actions">
+                <button type="button" id="secondaryCancelEditButton" class="secondary-button">Cancel</button>
+                <button type="submit" class="primary-button">Save Changes</button>
+            </div>
+        </form>
+    </dialog>
 </body>
 </html>
