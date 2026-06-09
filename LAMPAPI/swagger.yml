@@ -107,7 +107,7 @@ paths:
           schema:
             $ref: '#/definitions/GenericResponse'    
         400:
-          descritpion: Bad Request
+          description: Bad Request
           schema:
             $ref: '#/definitions/RegistrationErrorResponse'
         500:
